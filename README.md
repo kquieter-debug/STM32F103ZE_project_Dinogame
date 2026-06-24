@@ -1,80 +1,107 @@
-﻿# Dino Game for STM32F103ZE
+﻿***[English](README.en.md)**
 
-A Chrome-style dinosaur runner game running on the ALIENTEK STM32F103ZE development board with TFT LCD touch screen.
+# STM32F103ZE DinoGame - 恐龙跑酷游戏
 
-## Hardware Requirements
+基于正点原子 STM32F103ZE 开发板的 Chrome 风格恐龙跑酷游戏，使用 TFT LCD 触摸屏显示，支持 KEY1 按键和触摸屏两种操作方式。
 
-- ALIENTEK STM32F103ZE (Elite / Warship) development board
-- TFT LCD display (2.8-inch / 3.5-inch / 4.3-inch / 7-inch MCU screen)
-- Touch screen (resistive or capacitive)
+## 硬件要求
 
-## Gameplay
+- 正点原子 STM32F103ZE 开发板（精英/战舰版均可）
+- TFT LCD 显示屏（2.8寸 / 3.5寸 / 4.3寸 / 7寸 MCU 屏均可）
+- 触摸屏（电阻屏 / 电容屏均可）
 
-| Control | Action |
-|---------|--------|
-| KEY1 button | Dino jumps |
-| Touch screen (anywhere) | Dino jumps |
+## 功能特性
 
-The dinosaur runs automatically. Press KEY1 or tap the screen to jump over cacti. Score increases over time. The game speeds up as your score grows.
+- 恐龙跳跃躲避仙人掌障碍物
+- 支持 KEY1 按键和触摸屏两种操作
+- 重力物理模拟（跳跃 + 自由落体）
+- 分数自动累计
+- 随分数增加难度递增（速度加快、障碍物间隔缩短）
+- 伪随机生成障碍物类型和间隔
+- 游戏状态机（开始 - 游戏中 - 结束）
 
-## Project Structure
+## 项目结构
 
 ```
 Dinogame/
 ├── Drivers/
 │   ├── BSP/
-│   │   ├── KEY/        Key input driver
-│   │   ├── LCD/        TFT LCD display driver
-│   │   ├── LED/        LED driver
-│   │   └── TOUCH/      Touch screen driver
-│   ├── CMSIS/          ARM Cortex-M3 core support
-│   └── SYSTEM/         System utilities (delay, sys, usart)
+│   │   ├── KEY/         按键驱动
+│   │   ├── LCD/         TFT LCD 显示驱动
+│   │   ├── LED/         LED 驱动
+│   │   └── TOUCH/       触摸屏驱动
+│   ├── CMSIS/           ARM Cortex-M3 内核支持
+│   └── SYSTEM/          系统工具（延时、串口）
 ├── Middlewares/
-│   └── USMART/         Serial debug component (unused by game)
+│   └── USMART/          串口调试组件（游戏中未使用）
 ├── Projects/
-│   └── MDK-ARM/        Keil MDK project files
+│   └── MDK-ARM/         Keil MDK 工程文件
 ├── User/
-│   └── main.c          Game source code
-└── README.md
+│   └── main.c           游戏主程序
+├── README.md
+├── REPORT.md            作业报告
+└── keilkill.bat         Keil 临时文件清理脚本
 ```
 
-## How to Build
+## 如何使用
 
-1. Open `Projects\MDK-ARM\atk_f103.uvprojx` with Keil MDK (uVision 5)
-2. Press F7 to compile
-3. Flash the generated hex file to the board via serial or DAP debugger
+### 1. 编译
 
-## Configuration
+用 Keil MDK (uVision 5) 打开 `Projects\MDK-ARM\atk_f103.uvprojx`，按 F7 编译，生成 hex 文件。
 
-Key parameters are defined at the top of `User\main.c`:
+### 2. 烧录
 
-| Parameter | Default | Description |
-|-----------|---------|-------------|
-| `GRAVITY` | 1 | Gravity pulling dino down per frame |
-| `JUMP_VELOCITY` | -11 | Initial upward speed on jump (more negative = higher jump) |
-| `INITIAL_SPEED` | 4 | Initial obstacle scrolling speed |
-| `MAX_SPEED` | 12 | Maximum obstacle scrolling speed |
-| `SPAWN_INTERVAL` | 65 | Base frames between obstacle spawns |
-| `FRAME_DELAY_MS` | 20 | Delay per frame in milliseconds |
-| `DINO_X` | 25 | Dino horizontal position on screen |
+通过串口或 DAP 调试器将 hex 烧录至开发板。
 
-## Game States
+### 3. 操作
 
-- **READY**: Title screen with instructions, waiting for jump input to start
-- **PLAYING**: Active gameplay with scrolling obstacles and scoring
-- **OVER**: Game over screen showing final score, press jump to restart
+- **KEY1 按钮**：恐龙跳跃
+- **触摸屏幕任意位置**：恐龙跳跃
 
-## Difficulty Scaling
+## 操作说明
 
-- Every 100 points: obstacle speed increases
-- Every 200 points: obstacle spawn interval shortens
-- Obstacle type is randomized (small or tall cactus)
+### 开始界面
 
-## LED Indicator
+屏幕显示 "DINO GAME" 标题和操作提示。按下 KEY1 或触摸屏幕开始游戏。
 
-LED0 blinks during gameplay as a heartbeat indicator. It stays on during the game-over screen.
+### 游戏进行
 
-## Credits
+恐龙在屏幕左侧自动奔跑，仙人掌从右侧向左滚动。控制恐龙跳跃躲避仙人掌。每越过一个仙人掌加 10 分，随时间增加分数也会自动增长。
 
-Based on ALIENTEK STM32F103 BSP libraries (LCD, TOUCH, KEY, LED drivers). Original BSP by Guangzhou Xingyi Electronic Technology Co., Ltd.
+### 游戏结束
+
+碰到仙人掌后游戏结束，显示最终分数。按下 KEY1 或触摸屏幕重新开始。
+
+## 参数配置
+
+以下参数定义在 `User/main.c` 顶部，可根据需要调整：
+
+| 参数 | 默认值 | 说明 |
+|------|--------|------|
+| GRAVITY | 1 | 重力加速度（越大下落越快） |
+| JUMP_VELOCITY | -11 | 跳跃初速度（越负跳得越高） |
+| INITIAL_SPEED | 4 | 初始障碍物滚动速度 |
+| MAX_SPEED | 12 | 最大障碍物滚动速度 |
+| SPAWN_INTERVAL | 65 | 障碍物生成间隔（帧数） |
+| MIN_SPAWN_INTERVAL | 30 | 最小生成间隔 |
+| FRAME_DELAY_MS | 20 | 每帧延时（毫秒） |
+| DINO_X | 25 | 恐龙在屏幕上的水平位置 |
+
+## 难度递增机制
+
+- 每得 100 分：障碍物滚动速度 +1
+- 每得 200 分：障碍物生成间隔缩短 5 帧
+- 障碍物类型随机（75% 小仙人掌 / 25% 大仙人掌）
+- 生成间隔加入正负 10 帧随机抖动
+
+## 版本记录
+
+| 版本 | 日期 | 说明 |
+|------|------|------|
+| 1.0 | 2024-06-24 | 初始版本，实现完整游戏逻辑 |
+
+## 许可证
+你爱几把怎么弄就怎么弄许可证
+
+# 孩子们，牢平只能帮你们到这儿了
 
