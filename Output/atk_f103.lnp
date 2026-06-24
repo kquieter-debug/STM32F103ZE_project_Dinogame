@@ -1,0 +1,19 @@
+--cpu Cortex-M3
+"..\..\output\startup_stm32f103xe.o"
+"..\..\output\main.o"
+"..\..\output\delay.o"
+"..\..\output\sys.o"
+"..\..\output\usart.o"
+"..\..\output\led.o"
+"..\..\output\lcd.o"
+"..\..\output\key.o"
+"..\..\output\touch.o"
+"..\..\output\ctiic.o"
+"..\..\output\ft5206.o"
+"..\..\output\gt9xxx.o"
+"..\..\output\myiic.o"
+"..\..\output\24cxx.o"
+--strict --scatter "..\..\Output\atk_f103.sct"
+--summary_stderr --info summarysizes --map --xref --callgraph --symbols
+--info sizes --info totals --info unused --info veneers
+--list "..\..\Output\atk_f103.map" -o ..\..\Output\atk_f103.axf
